@@ -537,22 +537,28 @@ footer a:hover{color:var(--orange);text-decoration:underline}
     ];
 
     function drawClosedEyes(heavy) {
-      // Sol göz (izleyiciye göre sol)
+      // Sol göz (gerçek göz hizası: x=50..59, y=29..32)
       ctx.fillStyle = '#eab384';
-      ctx.fillRect(52, 32, 7, 3);
+      ctx.fillRect(50, 29, 9, 4);
       ctx.fillStyle = '#d99b6a';
-      ctx.fillRect(52, 32, 7, 1);
+      ctx.fillRect(50, 29, 9, 1);
       ctx.fillStyle = '#4a2818';
-      ctx.fillRect(52, 34, 6, 1);
-      if (heavy) ctx.fillRect(53, 35, 4, 1);
-      // Sağ göz
+      ctx.fillRect(51, 31, 7, 1);
+      if (heavy) {
+        ctx.fillRect(50, 30, 1, 1);
+        ctx.fillRect(58, 30, 1, 1);
+      }
+      // Sağ göz (gerçek göz hizası: x=64..72, y=30..33)
       ctx.fillStyle = '#eab384';
-      ctx.fillRect(65, 32, 7, 3);
+      ctx.fillRect(64, 30, 8, 4);
       ctx.fillStyle = '#d99b6a';
-      ctx.fillRect(65, 32, 7, 1);
+      ctx.fillRect(64, 30, 8, 1);
       ctx.fillStyle = '#4a2818';
-      ctx.fillRect(66, 34, 5, 1);
-      if (heavy) ctx.fillRect(67, 35, 3, 1);
+      ctx.fillRect(65, 32, 6, 1);
+      if (heavy) {
+        ctx.fillRect(64, 31, 1, 1);
+        ctx.fillRect(71, 31, 1, 1);
+      }
     }
 
     function drawSigh(u) {
