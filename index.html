@@ -684,18 +684,16 @@ footer a:hover{color:var(--orange);text-decoration:underline}
       ctx.fillRect(Math.round(PAN_X - sw / 2), Math.round(PAN_Y + 5 + panOffsetY - sh / 2), sw, sh);
       drawHeart(hx, hy, sx, sy, flipY, thick);
 
-      // Arada göz kırpma + 2 turda bir yorgun göz yumup "of..." çekme (4.5s döngü)
+      // Döngü boyunca 1 kez hızlı doğal göz kırpma + oflarken gözü açık, ağzı "o"
       const m = (t % 4.5) / 4.5;
       if (m > 0.14 && m < 0.18) {
-        drawClosedEyes(false); // Hızlı normal göz kırpma
-      } else if (m > 0.54 && m < 0.68) {
-        drawClosedEyes(true);  // Yorgun göz yumma
+        drawClosedEyes(false);
       }
       if (m > 0.55 && m < 0.72) {
-        drawSighMouth();       // Oflarken ağzı "o" şeklinde açılır
+        drawSighMouth();
       }
       if (m > 0.55 && m < 0.80) {
-        drawSigh((m - 0.55) / 0.25); // "of..." nefes balonu
+        drawSigh((m - 0.55) / 0.25);
       }
 
       requestAnimationFrame(render);
