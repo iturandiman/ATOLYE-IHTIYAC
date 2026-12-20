@@ -441,31 +441,33 @@ footer a:hover{color:var(--orange);text-decoration:underline}
     const ctx = canvas.getContext('2d');
     ctx.imageSmoothingEnabled = false;
     const HEART = [
-      '0011100011100',
-      '0133310133210',
-      '1344331333221',
-      '1343333332221',
-      '1333333332221',
-      '0133333322210',
-      '0013333222100',
-      '0001332221000',
-      '0000132210000',
-      '0000012100000',
-      '0000001000000'
+      '000111000111000',
+      '001454101343100',
+      '014665413443210',
+      '146765444433221',
+      '146655444333221',
+      '135544443332221',
+      '013444433322210',
+      '001344333222100',
+      '000133332221000',
+      '000013322210000',
+      '000001222100000',
+      '000000121000000',
+      '000000010000000'
     ];
-    const PAL = { '1': '#4a0c10', '2': '#b71c1c', '3': '#e53935', '4': '#ff9e9e' };
-    const PAN_X = 126, PAN_Y = 125, FLAME_X = 126, FLAME_Y = 146;
+    const PAL = {
+      '1': '#3d080c', // koyu dış hat
+      '2': '#8e1319', // derin gölge
+      '3': '#b71c1c', // koyu kırmızı
+      '4': '#d92b2b', // ana kırmızı
+      '5': '#f04e45', // sıcak parlak kırmızı
+      '6': '#ff8a80', // kubbe ışığı
+      '7': '#ffcdd2'  // parlama noktası
+    };
+    const PAN_X = 126, PAN_Y = 124, FLAME_X = 126, FLAME_Y = 146;
 
-    function drawHeart(cx, cy, scaleX, scaleY, flipY) {
-      const h = HEART.length, w = HEART[0].length, absY = Math.abs(scaleY);
-      if (absY < 0.18) {
-        const rw = Math.max(6, Math.round(w * scaleX));
-        ctx.fillStyle = '#4a0c10';
-        ctx.fillRect(Math.round(cx - rw / 2) - 1, Math.round(cy - 1), rw + 2, 3);
-        ctx.fillStyle = '#c62828';
-        ctx.fillRect(Math.round(cx - rw / 2), Math.round(cy), rw, 1);
-        return;
-      }
+    function drawHeartLayer(cx, cy, scaleX, absY, flipY, mode) {
+      const h = HEART.length, w = HEART[0].length;
       for (let r = 0; r < h; r++) {
         const row = HEART[flipY ? (h - 1 - r) : r];
         const py = Math.round(cy + (r - h / 2) * absY);
@@ -477,12 +479,45 @@ footer a:hover{color:var(--orange);text-decoration:underline}
           const px = Math.round(cx + (c - w / 2) * scaleX);
           const pxNext = Math.round(cx + (c + 1 - w / 2) * scaleX);
           const pw = Math.max(1, pxNext - px);
-          if (flipY && ch === '3') ctx.fillStyle = '#c62828';
-          else if (flipY && ch === '4') ctx.fillStyle = '#ef5350';
-          else ctx.fillStyle = PAL[ch];
+          if (mode === 'outline') {
+            ctx.fillStyle = '#36070b';
+          } else if (mode === 'side') {
+            ctx.fillStyle = (ch === '1') ? '#3d080c' : (c < w * 0.45 ? '#9c161c' : '#6e0e13');
+          } else {
+            if (flipY && ch === '7') ctx.fillStyle = '#ff8a80';
+            else if (flipY && ch === '6') ctx.fillStyle = '#e53935';
+            else if (flipY && ch === '5') ctx.fillStyle = '#c62828';
+            else ctx.fillStyle = PAL[ch];
+          }
           ctx.fillRect(px, py, pw, ph);
         }
       }
+    }
+
+    function drawHeart(cx, cy, scaleX, scaleY, flipY, thickness) {
+      const absY = Math.abs(scaleY);
+      const thick = Math.max(2, Math.round(thickness));
+      // Kalp havada tam yan döndüğünde kalın 3D etli kenar göster
+      if (absY < 0.22) {
+        const rw = Math.max(8, Math.round(HEART[0].length * scaleX));
+        const x0 = Math.round(cx - rw / 2);
+        const y0 = Math.round(cy - thick / 2);
+        ctx.fillStyle = '#36070b';
+        ctx.fillRect(x0 - 1, y0 - 1, rw + 2, thick + 2);
+        ctx.fillStyle = '#8e1319';
+        ctx.fillRect(x0, y0, rw, thick);
+        ctx.fillStyle = '#d92b2b';
+        ctx.fillRect(x0 + 1, y0, Math.round(rw * 0.65), Math.max(1, thick - 2));
+        ctx.fillStyle = '#ff8a80';
+        ctx.fillRect(x0 + 2, y0, Math.round(rw * 0.3), 1);
+        return;
+      }
+      // 3D kalınlık / yan duvar katmanları (aşağı doğru ekstrüzyon)
+      for (let d = thick; d >= 1; d--) {
+        drawHeartLayer(cx, cy + d, scaleX, absY, flipY, d === thick ? 'outline' : 'side');
+      }
+      // Hacimli üst yüzey
+      drawHeartLayer(cx, cy, scaleX, absY, flipY, 'top');
     }
 
     function render(now) {
@@ -509,8 +544,8 @@ footer a:hover{color:var(--orange);text-decoration:underline}
       ctx.fillStyle = '#fff176';
       ctx.fillRect(FLAME_X + (f - 1), FLAME_Y - 3, 1, 1);
 
-      let hx = PAN_X, hy = PAN_Y, sx = 1.45, sy = 0.96, flipY = false, shadowA = 0.45, shadowS = 1;
-      let panDeg = 0, panTy = 0;
+      let hx = PAN_X, hy = PAN_Y, sx = 1.28, sy = 0.84, flipY = false, shadowA = 0.48, shadowS = 1;
+      let panDeg = 0, panTy = 0, thick = 3.5;
 
       if (p < 0.42) {
         hy = PAN_Y + Math.sin(t * 28) * 0.45;
@@ -526,19 +561,18 @@ footer a:hover{color:var(--orange);text-decoration:underline}
         panDeg = ease * 7.5;
         panTy = ease * 2.5;
         hy = PAN_Y + ease * 5.5;
-        sx = 1.45 + ease * 0.1;
-        sy = 0.96 - ease * 0.1;
+        sx = 1.28 + ease * 0.09;
+        sy = 0.84 - ease * 0.09;
+        thick = 3.5 - ease * 0.5;
       } else if (p < 0.90) {
-        // Zıplatma & havada pankek taklası!
+        // Zıplatma & havada 3D pankek taklası!
         const u = (p - 0.50) / 0.40;
         if (u < 0.22) {
-          // Sert yukarı bilek hareketi (tavayı savur)
           const k = u / 0.22;
           const s = Math.sin(k * Math.PI * 0.5);
-          panDeg = 7.5 - s * 21.5; // +7.5 -> -14 deg
-          panTy = 2.5 - s * 7.5;   // +2.5 -> -5 px
+          panDeg = 7.5 - s * 21.5;
+          panTy = 2.5 - s * 7.5;
         } else if (u < 0.58) {
-          // Tava yumuşakça yerine döner
           const k = (u - 0.22) / 0.36;
           const s = 1 - Math.cos(k * Math.PI * 0.5);
           panDeg = -14 * (1 - s);
@@ -548,10 +582,11 @@ footer a:hover{color:var(--orange);text-decoration:underline}
         hy = PAN_Y - arc * 58;
         hx = PAN_X - Math.sin(u * Math.PI) * 3.5;
         const c = Math.cos(u * Math.PI * 2);
-        sy = c * (0.96 + arc * 0.45);
+        sy = c * (0.84 + arc * 0.40);
         flipY = c < 0;
-        sx = 1.45 + (1 - Math.abs(c)) * 0.1;
-        shadowA = 0.45 * (1 - arc * 0.78);
+        sx = 1.28 + (1 - Math.abs(c)) * 0.08;
+        thick = 3.0 + (1 - Math.abs(c)) * 2.0; // Yan dönünce etli 3D kenar belirginleşir
+        shadowA = 0.48 * (1 - arc * 0.78);
         shadowS = 1 - arc * 0.48;
       } else {
         // Kalp tavaya düşünce yakalama esnemesi
@@ -559,9 +594,10 @@ footer a:hover{color:var(--orange);text-decoration:underline}
         const bounce = Math.sin(u * Math.PI);
         panDeg = bounce * 4.8;
         panTy = bounce * 2.2;
-        sx = 1.45 + bounce * 0.24;
-        sy = 0.96 - bounce * 0.2;
+        sx = 1.28 + bounce * 0.20;
+        sy = 0.84 - bounce * 0.16;
         hy = PAN_Y + bounce * 4.2;
+        thick = 3.5 - bounce * 0.9;
         const sp = Math.round(u * 7);
         ctx.fillStyle = `rgba(255,190,90,${(1 - u).toFixed(2)})`;
         ctx.fillRect(PAN_X - 11 - sp, PAN_Y - 2 - Math.round(bounce * 4), 1, 1);
@@ -574,9 +610,9 @@ footer a:hover{color:var(--orange);text-decoration:underline}
       }
 
       ctx.fillStyle = `rgba(0,0,0,${shadowA.toFixed(2)})`;
-      const sw = Math.round(19 * shadowS), sh = Math.round(5 * shadowS);
-      ctx.fillRect(Math.round(PAN_X - sw / 2), Math.round(PAN_Y + 3 + panTy * 0.6 - sh / 2), sw, sh);
-      drawHeart(hx, hy, sx, sy, flipY);
+      const sw = Math.round(21 * shadowS), sh = Math.round(6 * shadowS);
+      ctx.fillRect(Math.round(PAN_X - sw / 2), Math.round(PAN_Y + 5 + panTy * 0.6 - sh / 2), sw, sh);
+      drawHeart(hx, hy, sx, sy, flipY, thick);
 
       requestAnimationFrame(render);
     }
