@@ -497,27 +497,84 @@ footer a:hover{color:var(--orange);text-decoration:underline}
     function drawHeart(cx, cy, scaleX, scaleY, flipY, thickness) {
       const absY = Math.abs(scaleY);
       const thick = Math.max(2, Math.round(thickness));
-      // Kalp havada tam yan döndüğünde kalın 3D etli kenar göster
+      // Kalp havada yan döndüğünde köşeli değil, yuvarlatılmış tombul 3D kenar çiz
       if (absY < 0.22) {
         const rw = Math.max(8, Math.round(HEART[0].length * scaleX));
         const x0 = Math.round(cx - rw / 2);
         const y0 = Math.round(cy - thick / 2);
+        // Dış yuvarlak hat (üst ve alt satır 2px daha dar -> oval/yastık form)
         ctx.fillStyle = '#36070b';
-        ctx.fillRect(x0 - 1, y0 - 1, rw + 2, thick + 2);
+        ctx.fillRect(x0 + 1, y0 - 1, rw - 2, 1);
+        ctx.fillRect(x0 - 1, y0, rw + 2, thick);
+        ctx.fillRect(x0 + 1, y0 + thick, rw - 2, 1);
+        // Koyu alt gölge gövde
         ctx.fillStyle = '#8e1319';
         ctx.fillRect(x0, y0, rw, thick);
+        // Yuvarlak parlak yan kubbe
         ctx.fillStyle = '#d92b2b';
-        ctx.fillRect(x0 + 1, y0, Math.round(rw * 0.65), Math.max(1, thick - 2));
+        ctx.fillRect(x0 + 1, y0, Math.round(rw * 0.72), Math.max(1, thick - 1));
         ctx.fillStyle = '#ff8a80';
-        ctx.fillRect(x0 + 2, y0, Math.round(rw * 0.3), 1);
+        ctx.fillRect(x0 + 2, y0, Math.round(rw * 0.35), 1);
         return;
       }
-      // 3D kalınlık / yan duvar katmanları (aşağı doğru ekstrüzyon)
+      // Yuvarlağımsı 3D kalınlık: aşağı indikçe hafifçe içeri daralan bombeli yan duvar
       for (let d = thick; d >= 1; d--) {
-        drawHeartLayer(cx, cy + d, scaleX, absY, flipY, d === thick ? 'outline' : 'side');
+        const taper = 1 - (d / (thick + 2)) * 0.16;
+        const yTaper = 1 - (d / (thick + 2)) * 0.10;
+        drawHeartLayer(cx, cy + d * 0.85, scaleX * taper, absY * yTaper, flipY, d === thick ? 'outline' : 'side');
       }
       // Hacimli üst yüzey
       drawHeartLayer(cx, cy, scaleX, absY, flipY, 'top');
+    }
+
+    // 3x5 mini pixel font for "of..."
+    const PX_OF = [
+      '011001110000000',
+      '100101000000000',
+      '100101100000000',
+      '100101000000000',
+      '011001000101010'
+    ];
+
+    function drawClosedEyes(heavy) {
+      // Sol göz (izleyiciye göre sol)
+      ctx.fillStyle = '#eab384';
+      ctx.fillRect(52, 32, 7, 3);
+      ctx.fillStyle = '#d99b6a';
+      ctx.fillRect(52, 32, 7, 1);
+      ctx.fillStyle = '#4a2818';
+      ctx.fillRect(52, 34, 6, 1);
+      if (heavy) ctx.fillRect(53, 35, 4, 1);
+      // Sağ göz
+      ctx.fillStyle = '#eab384';
+      ctx.fillRect(65, 32, 7, 3);
+      ctx.fillStyle = '#d99b6a';
+      ctx.fillRect(65, 32, 7, 1);
+      ctx.fillStyle = '#4a2818';
+      ctx.fillRect(66, 34, 5, 1);
+      if (heavy) ctx.fillRect(67, 35, 3, 1);
+    }
+
+    function drawSigh(u) {
+      // u: 0..1 arası süzülen "of..." + minik nefes buharı
+      const a = Math.sin(u * Math.PI);
+      if (a <= 0.05) return;
+      const sx = Math.round(74 + u * 10);
+      const sy = Math.round(45 - u * 11);
+      // Minik nefes bulutu
+      ctx.fillStyle = `rgba(241,232,220,${(a * 0.55).toFixed(2)})`;
+      ctx.fillRect(sx - 5, sy + 4, 2, 1);
+      ctx.fillRect(sx - 3, sy + 3, 2, 1);
+      // Gölge + krem rengi pixel "of..."
+      for (let r = 0; r < PX_OF.length; r++) {
+        for (let c = 0; c < PX_OF[r].length; c++) {
+          if (PX_OF[r][c] !== '1') continue;
+          ctx.fillStyle = `rgba(43,31,22,${(a * 0.85).toFixed(2)})`;
+          ctx.fillRect(sx + c + 1, sy + r + 1, 1, 1);
+          ctx.fillStyle = `rgba(241,232,220,${(a * 0.95).toFixed(2)})`;
+          ctx.fillRect(sx + c, sy + r, 1, 1);
+        }
+      }
     }
 
     function render(now) {
@@ -610,6 +667,17 @@ footer a:hover{color:var(--orange);text-decoration:underline}
       const sw = Math.round(21 * shadowS), sh = Math.round(6 * shadowS);
       ctx.fillRect(Math.round(PAN_X - sw / 2), Math.round(PAN_Y + 5 + panOffsetY - sh / 2), sw, sh);
       drawHeart(hx, hy, sx, sy, flipY, thick);
+
+      // Arada göz kırpma + 2 turda bir yorgun göz yumup "of..." çekme (4.5s döngü)
+      const m = (t % 4.5) / 4.5;
+      if (m > 0.14 && m < 0.18) {
+        drawClosedEyes(false); // Hızlı normal göz kırpma
+      } else if (m > 0.54 && m < 0.68) {
+        drawClosedEyes(true);  // Yorgun göz yumma
+      }
+      if (m > 0.55 && m < 0.80) {
+        drawSigh((m - 0.55) / 0.25); // "of..." nefes balonu
+      }
 
       requestAnimationFrame(render);
     }
