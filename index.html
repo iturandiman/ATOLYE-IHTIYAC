@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>İTÜ Randıman · Atölye İhtiyaç</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --mud:#2b1f16;
+  --sand:#c9a77c;
+  --orange:#e8731c;
+  --orange-h:#c95f12;
+  --red:#d1281f;
+  --cream:#f1e8dc;
+  --glass:rgba(241,232,220,.08);
+  --glass-h:rgba(241,232,220,.14);
+  --line:rgba(241,232,220,.22);
+}
+*{box-sizing:border-box;min-width:0}
+body{
+  margin:0;min-height:100svh;color:var(--cream);
+  font:15px/1.5 Montserrat,"Segoe UI",Arial,sans-serif;
+  background:var(--mud) url("bg-atolye.jpg") center/cover fixed;
+  overflow-x:clip;
+}
+a{color:inherit}
+
+.shade{
+  position:fixed;inset:0;z-index:0;
+  background:linear-gradient(180deg,rgba(43,31,22,.76),rgba(43,31,22,.88) 55%,rgba(43,31,22,.96));
+}
+
+main{
+  position:relative;z-index:1;
+  max-width:520px;margin:0 auto;
+  padding:30px 20px 36px;
+  display:flex;flex-direction:column;align-items:center;
+}
+
+.top-bar{
+  width:100%;display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:20px;
+}
+.logo{width:115px;height:auto;display:block}
+.back-link{
+  font-size:13px;font-weight:700;text-decoration:none;
+  padding:7px 12px;border-radius:10px;
+  background:var(--glass);border:1px solid var(--line);
+}
+.back-link:hover{border-color:var(--sand);background:var(--glass-h)}
+
+.hero-head{text-align:center;margin-bottom:20px}
+.title{
+  margin:0;font-family:Anton,Impact,sans-serif;
+  font-size:clamp(38px,10vw,54px);line-height:1;
+  color:var(--orange);letter-spacing:.02em;
+}
+.subtitle{margin:6px 0 0;font-size:14px;color:var(--sand);font-weight:600}
+
+.tabs{
+  width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px;
+  margin-bottom:20px;
+}
+.tab-btn{
+  min-height:44px;padding:8px 12px;border-radius:10px;
+  border:1px solid var(--line);background:var(--glass);
+  color:var(--cream);font:700 14px/1 Montserrat,Arial,sans-serif;
+  cursor:pointer;backdrop-filter:blur(4px);
+}
+.tab-btn.active{
+  background:var(--orange);border-color:var(--orange);color:#fff;
+  box-shadow:3px 3px 0 rgba(0,0,0,.35);
+}
+
+.panel{width:100%;display:none}
+.panel.active{display:block}
+
+form{width:100%;display:grid;gap:18px}
+.grp{display:grid;gap:8px}
+.grp h2{
+  margin:0;display:flex;align-items:center;gap:10px;
+  font:700 14px/1.2 Montserrat,Arial,sans-serif;
+  color:var(--sand);text-align:left;
+}
+.grp h2 b{
+  font-family:Anton,Impact,sans-serif;font-weight:400;
+  font-size:20px;color:var(--orange);line-height:1;
+}
+.grp h2::after{content:"";flex:1;height:1px;background:rgba(201,167,124,.35)}
+.grp h2 em{
+  order:3;font-style:normal;font-weight:600;font-size:11px;
+  padding:2px 8px;border-radius:8px;
+  background:rgba(201,167,124,.18);color:var(--cream);
+}
+
+input,textarea,select{
+  width:100%;padding:12px 14px;border-radius:10px;
+  background:rgba(241,232,220,.08);border:1px solid var(--line);
+  color:var(--cream);font:600 14.5px/1.45 Montserrat,"Segoe UI",Arial,sans-serif;
+  backdrop-filter:blur(4px);outline:none;
+}
+input::placeholder,textarea::placeholder{color:rgba(241,232,220,.45);font-weight:500}
+input:focus,textarea:focus,select:focus{border-color:var(--orange);background:rgba(241,232,220,.13)}
+select option{background:var(--mud);color:var(--cream)}
+textarea{resize:vertical;min-height:80px}
+
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{
+  padding:7px 12px;border-radius:9px;
+  border:1px solid var(--line);background:var(--glass);
+  color:var(--cream);font:700 12.5px/1 Montserrat,Arial,sans-serif;
+  cursor:pointer;
+}
+.chip.selected{background:var(--orange);border-color:var(--orange);color:#fff}
+.chip.acil.selected{background:var(--red);border-color:var(--red)}
+
+.submit-btn{
+  width:100%;min-height:54px;padding:12px 16px;
+  border-radius:10px;border:1px solid var(--orange);
+  background:var(--orange);color:#fff;
+  font:800 16px/1 Montserrat,Arial,sans-serif;
+  cursor:pointer;box-shadow:3px 3px 0 rgba(0,0,0,.35);
+}
+.submit-btn:hover{background:var(--orange-h);border-color:var(--orange-h)}
+.submit-btn:disabled{opacity:.6;cursor:not-allowed}
+
+.status{
+  display:none;padding:12px 14px;border-radius:10px;
+  font-size:13.5px;font-weight:700;text-align:left;
+  background:rgba(43,31,22,.9);border:1px solid var(--line);border-left:4px solid var(--orange);
+}
+.status.ok{display:block;border-left-color:#4ade80;color:#bbf7d0}
+.status.err{display:block;border-left-color:var(--red);color:#fecaca}
+
+.toolbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+@media (max-width:500px){.toolbar{grid-template-columns:1fr}}
+
+.list{display:grid;gap:10px}
+.card{
+  padding:14px 16px;border-radius:10px;text-align:left;
+  background:var(--glass);border:1px solid var(--line);
+  backdrop-filter:blur(4px);
+}
+.card-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px}
+.card-title{font-size:15.5px;font-weight:800;color:#fff}
+.pills{display:flex;flex-wrap:wrap;gap:5px}
+.pill{font-size:11px;font-weight:700;padding:3px 8px;border-radius:7px;background:rgba(201,167,124,.18);color:var(--cream)}
+.pill.ekip{background:var(--orange);color:#fff}
+.pill.acil{background:var(--red);color:#fff}
+.card-desc{margin:0 0 8px;font-size:13.5px;color:rgba(241,232,220,.88);white-space:pre-line}
+.card-meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--sand);border-top:1px solid rgba(201,167,124,.2);padding-top:7px}
+.card-meta a{color:var(--orange);font-weight:700;text-decoration:none}
+.empty{text-align:center;padding:28px 14px;font-size:13.5px;color:var(--sand);background:var(--glass);border:1px solid var(--line);border-radius:10px}
+
+footer{margin-top:28px;text-align:center;font-size:12.5px;opacity:.7}
+</style>
+</head>
+<body>
+<div class="shade"></div>
+
+<main>
+  <div class="top-bar">
+    <img class="logo" src="logo-beyaz.svg" onerror="this.src='https://iturandiman.github.io/LINK-YONLENDIRICI/logo-beyaz.svg'" alt="İTÜ Randıman" width="115" height="66">
+    <a class="back-link" href="https://iturandiman.github.io/LINK-YONLENDIRICI/" target="_blank" rel="noopener">← Linkler</a>
+  </div>
+
+  <div class="hero-head">
+    <h1 class="title">ATÖLYE İHTİYAÇ</h1>
+    <p class="subtitle">Eksik malzeme veya ekipmanı yaz, YK listesine düşsün.</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" type="button" onclick="switchTab('form')">+ İhtiyaç Bildir</button>
+    <button class="tab-btn" type="button" onclick="switchTab('list')">Liste (<span id="itemCount">0</span>)</button>
+  </div>
+
+  <section id="panel-form" class="panel active">
+    <form id="needForm">
+      <div class="grp">
+        <h2><b>01</b> İhtiyaç ne?</h2>
+        <input id="ihtiyac" type="text" placeholder="Örn: 125mm kesme diski, M8 lokma takımı..." required>
+      </div>
+
+      <div class="grp">
+        <h2><b>02</b> İsteyen ekip</h2>
+        <div class="chips" id="ekipChips">
+          <button type="button" class="chip selected" data-val="Şasi">Şasi</button>
+          <button type="button" class="chip" data-val="Taşıt Dinamiği">Taşıt Dinamiği</button>
+          <button type="button" class="chip" data-val="Güç Aktarım">Güç Aktarım</button>
+          <button type="button" class="chip" data-val="Elektronik & Yazılım">Elektronik</button>
+          <button type="button" class="chip" data-val="Organizasyon">Organizasyon</button>
+          <button type="button" class="chip" data-val="Genel Atölye">Genel Atölye</button>
+        </div>
+      </div>
+
+      <div class="grp">
+        <h2><b>03</b> Önemi</h2>
+        <div class="chips" id="onemChips">
+          <button type="button" class="chip acil" data-val="Acil">Acil</button>
+          <button type="button" class="chip" data-val="Yüksek">Yüksek</button>
+          <button type="button" class="chip selected" data-val="Orta">Orta</button>
+          <button type="button" class="chip" data-val="Düşük">Düşük</button>
+        </div>
+      </div>
+
+      <div class="grp">
+        <h2><b>04</b> Açıklama</h2>
+        <textarea id="aciklama" placeholder="Adet, ölçü, nerede kullanılacak?" required></textarea>
+      </div>
+
+      <div class="grp">
+        <h2><b>05</b> Örnek ürün linki <em>opsiyonel</em></h2>
+        <input id="link" type="url" placeholder="https://...">
+      </div>
+
+      <div class="grp">
+        <h2><b>06</b> İsteyen kişi <em>opsiyonel</em></h2>
+        <input id="kisi" type="text" placeholder="Adın Soyadın">
+      </div>
+
+      <button id="submitBtn" class="submit-btn" type="submit">Gönder →</button>
+      <div id="statusMsg" class="status"></div>
+    </form>
+  </section>
+
+  <section id="panel-list" class="panel">
+    <div class="toolbar">
+      <input id="fSearch" type="search" placeholder="İhtiyaç ara..." oninput="renderItems()">
+      <select id="fEkip" onchange="renderItems()">
+        <option value="">Tüm Ekipler</option>
+        <option value="Şasi">Şasi</option>
+        <option value="Taşıt Dinamiği">Taşıt Dinamiği</option>
+        <option value="Güç Aktarım">Güç Aktarım</option>
+        <option value="Elektronik & Yazılım">Elektronik & Yazılım</option>
+        <option value="Organizasyon">Organizasyon</option>
+        <option value="Genel Atölye">Genel Atölye</option>
+      </select>
+    </div>
+    <div id="itemList" class="list">
+      <div class="empty">Yükleniyor...</div>
+    </div>
+  </section>
+
+  <footer>İTÜ Randıman Proje Takımı</footer>
+</main>
+
+<script>
+{
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyufTZWClTBzZdnNoNZ9Kcts8EkrY94yXCpFKnQu108JADvs-MmLXq15I-3xW_Jscd69w/exec';
+
+  let selectedEkip = 'Şasi';
+  let selectedOnem = 'Orta';
+  let allItems = [];
+
+  function setupChips(id, cb) {
+    const el = document.getElementById(id);
+    el.querySelectorAll('.chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        el.querySelectorAll('.chip').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        cb(btn.dataset.val);
+      });
+    });
+  }
+  setupChips('ekipChips', v => selectedEkip = v);
+  setupChips('onemChips', v => selectedOnem = v);
+
+  window.switchTab = function(tab) {
+    document.querySelectorAll('.tab-btn').forEach((b, i) => {
+      b.classList.toggle('active', (tab === 'form' && i === 0) || (tab === 'list' && i === 1));
+    });
+    document.getElementById('panel-form').classList.toggle('active', tab === 'form');
+    document.getElementById('panel-list').classList.toggle('active', tab === 'list');
+    if (tab === 'list') loadItems();
+  };
+
+  async function loadItems() {
+    const listEl = document.getElementById('itemList');
+    if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.startsWith('BURAYA_')) {
+      listEl.innerHTML = '<div class="empty">Apps Script bağlantısı bekleniyor.</div>';
+      return;
+    }
+    try {
+      const res = await fetch(APPS_SCRIPT_URL);
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Okuma hatası');
+      allItems = data.items || [];
+      document.getElementById('itemCount').textContent = allItems.length;
+      renderItems();
+    } catch (err) {
+      listEl.innerHTML = `<div class="empty">Yüklenemedi: ${esc(err.message)}</div>`;
+    }
+  }
+
+  window.renderItems = function() {
+    const q = document.getElementById('fSearch').value.toLowerCase();
+    const ek = document.getElementById('fEkip').value;
+    const filtered = allItems.filter(x =>
+      (!q || (x.ihtiyac + ' ' + x.aciklama + ' ' + x.ekip + ' ' + x.kisi).toLowerCase().includes(q)) &&
+      (!ek || x.ekip === ek)
+    );
+    const listEl = document.getElementById('itemList');
+    if (!filtered.length) {
+      listEl.innerHTML = '<div class="empty">Henüz kayıtlı ihtiyaç yok.</div>';
+      return;
+    }
+    listEl.innerHTML = filtered.map(x => `
+      <article class="card">
+        <div class="card-top">
+          <div class="card-title">${esc(x.ihtiyac)}</div>
+          <div class="pills">
+            <span class="pill ekip">${esc(x.ekip)}</span>
+            <span class="pill ${x.onem === 'Acil' ? 'acil' : ''}">${esc(x.onem)}</span>
+            <span class="pill">${esc(x.durum || 'Bekliyor')}</span>
+          </div>
+        </div>
+        ${x.aciklama ? `<p class="card-desc">${esc(x.aciklama)}</p>` : ''}
+        <div class="card-meta">
+          ${x.kisi ? `<span>${esc(x.kisi)}</span><span>·</span>` : ''}
+          <span>${esc(fmtDate(x.tarih))}</span>
+          ${x.link ? `<span>·</span><a href="${escUrl(x.link)}" target="_blank" rel="noopener">Ürün Linki →</a>` : ''}
+        </div>
+      </article>
+    `).join('');
+  };
+
+  document.getElementById('needForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = document.getElementById('statusMsg');
+    const btn = document.getElementById('submitBtn');
+    msg.className = 'status';
+
+    const payload = {
+      ihtiyac: document.getElementById('ihtiyac').value,
+      ekip: selectedEkip,
+      onem: selectedOnem,
+      aciklama: document.getElementById('aciklama').value,
+      link: document.getElementById('link').value,
+      kisi: document.getElementById('kisi').value
+    };
+
+    btn.disabled = true;
+    btn.textContent = 'Gönderiliyor...';
+    try {
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Kayıt başarısız');
+      msg.textContent = 'İhtiyaç YK listesine eklendi!';
+      msg.classList.add('ok');
+      e.target.reset();
+      loadItems();
+    } catch (err) {
+      msg.textContent = 'Hata: ' + err.message;
+      msg.classList.add('err');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Gönder →';
+    }
+  });
+
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+  function escUrl(s) {
+    const u = String(s || '').trim();
+    return /^https?:\/\//i.test(u) ? esc(u) : '#';
+  }
+  function fmtDate(s) {
+    const str = String(s || '').trim();
+    const m = str.match(/^(\d{2}\.\d{2}\.\d{4})/);
+    if (m) return m[1];
+    const d = new Date(str);
+    if (!isNaN(d)) return `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}`;
+    return str;
+  }
+
+  if (APPS_SCRIPT_URL && !APPS_SCRIPT_URL.startsWith('BURAYA_')) loadItems();
+}
+</script>
+</body>
+</html>
