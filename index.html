@@ -210,6 +210,7 @@ footer a:hover{color:var(--orange);text-decoration:underline}
     <div class="deniz-widget" tabindex="0" aria-label="Atölye için kalbini pişiren Deniz Sönmez">
       <div class="deniz-tooltip">Atölye için kalbini pişiren Deniz Sönmez</div>
       <img class="deniz-sprite" src="deniz-body.png" alt="Atölye için kalbini pişiren Deniz Sönmez">
+      <img class="deniz-sprite" id="denizSighBody" src="deniz-body-sigh.png" alt="" aria-hidden="true" style="opacity:0">
       <img class="deniz-pan" id="denizPan" src="deniz-pan.png" alt="" aria-hidden="true">
       <canvas class="deniz-fx" id="denizFx" width="160" height="152"></canvas>
     </div>
@@ -437,6 +438,7 @@ footer a:hover{color:var(--orange);text-decoration:underline}
   (function initDenizFx() {
     const canvas = document.getElementById('denizFx');
     const panEl = document.getElementById('denizPan');
+    const sighBodyEl = document.getElementById('denizSighBody');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     ctx.imageSmoothingEnabled = false;
@@ -561,27 +563,6 @@ footer a:hover{color:var(--orange);text-decoration:underline}
       }
     }
 
-    function drawSighMouth(u) {
-      // Dudakların doğal açılıp kapanması (u: 0..1 arası pürüzsüz aç -> tut -> kapa)
-      const open = Math.sin(u * Math.PI);
-      if (open < 0.15) return;
-      if (open < 0.55) {
-        // Hafif aralanan dudak (1px ince yatay aralık)
-        ctx.fillStyle = '#73352c';
-        ctx.fillRect(58, 46, 5, 1);
-        ctx.fillStyle = '#d48c70';
-        ctx.fillRect(58, 47, 5, 1);
-      } else {
-        // Nefes verirken açılan dudaklar (yatay oval, köşeli blok yok)
-        ctx.fillStyle = '#9e5344';
-        ctx.fillRect(58, 46, 5, 1);
-        ctx.fillStyle = '#5e2722';
-        ctx.fillRect(59, 46, 3, 2);
-        ctx.fillStyle = '#d48c70';
-        ctx.fillRect(58, 48, 5, 1);
-      }
-    }
-
     function drawSigh(u) {
       // u: 0..1 arası süzülen "of..." + minik nefes buharı
       const a = Math.sin(u * Math.PI);
@@ -695,13 +676,13 @@ footer a:hover{color:var(--orange);text-decoration:underline}
       ctx.fillRect(Math.round(PAN_X - sw / 2), Math.round(PAN_Y + 5 + panOffsetY - sh / 2), sw, sh);
       drawHeart(hx, hy, sx, sy, flipY, thick);
 
-      // Döngü boyunca 1 kez hızlı doğal göz kırpma + oflarken gözü açık, ağzı "o"
+      // Döngü boyunca 1 kez hızlı doğal göz kırpma + oflarken gerçekçi aralanan dudaklar
       const m = (t % 4.5) / 4.5;
       if (m > 0.14 && m < 0.18) {
         drawClosedEyes(false);
       }
-      if (m > 0.55 && m < 0.72) {
-        drawSighMouth((m - 0.55) / 0.17);
+      if (sighBodyEl) {
+        sighBodyEl.style.opacity = (m > 0.55 && m < 0.74) ? '1' : '0';
       }
       if (m > 0.55 && m < 0.80) {
         drawSigh((m - 0.55) / 0.25);
