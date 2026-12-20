@@ -561,6 +561,16 @@ footer a:hover{color:var(--orange);text-decoration:underline}
       }
     }
 
+    function drawSighMouth() {
+      // Bıyığın hemen altında ufak "o" şeklinde açık oflama ağzı (x=58..61, y=46..48)
+      ctx.fillStyle = '#c27b5e';
+      ctx.fillRect(58, 46, 4, 3);
+      ctx.fillStyle = '#5a2420';
+      ctx.fillRect(59, 46, 2, 2);
+      ctx.fillStyle = '#8f3e38';
+      ctx.fillRect(59, 48, 2, 1);
+    }
+
     function drawSigh(u) {
       // u: 0..1 arası süzülen "of..." + minik nefes buharı
       const a = Math.sin(u * Math.PI);
@@ -680,6 +690,9 @@ footer a:hover{color:var(--orange);text-decoration:underline}
         drawClosedEyes(false); // Hızlı normal göz kırpma
       } else if (m > 0.54 && m < 0.68) {
         drawClosedEyes(true);  // Yorgun göz yumma
+      }
+      if (m > 0.55 && m < 0.72) {
+        drawSighMouth();       // Oflarken ağzı "o" şeklinde açılır
       }
       if (m > 0.55 && m < 0.80) {
         drawSigh((m - 0.55) / 0.25); // "of..." nefes balonu
